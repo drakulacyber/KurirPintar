@@ -8,7 +8,7 @@ const assert = require("assert");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "assets", "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-assert.strictEqual(scripts.length, 2, "harus ada 2 blok script");
+assert.strictEqual(scripts.length, 3, "harus ada 3 blok script (jsQR, ZXing, aplikasi)");
 
 // Blok 1: jsQR + qrcode-generator (MIT, dibundel offline)
 const lib = {};
@@ -19,8 +19,8 @@ const { jsQR, qrcode } = termuat;
 assert.strictEqual(typeof jsQR, "function", "jsQR termuat");
 assert.strictEqual(typeof qrcode, "function", "qrcode-generator termuat");
 
-// Blok 2: ambil fungsi QRIS murni saja (sebelum kode UI yang butuh DOM)
-const app = scripts[1];
+// Blok terakhir: ambil fungsi QRIS murni saja (sebelum kode UI yang butuh DOM)
+const app = scripts[scripts.length - 1];
 const potong = app.slice(0, app.indexOf('var KUNCI="kurirpintar_paket_v1"'));
 const fn = new Function(potong + "\n;return {crc16Qris, parseTlvQris, qrisValid, qrisDinamis};")();
 

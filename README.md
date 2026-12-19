@@ -5,7 +5,8 @@
 KurirPintar adalah aplikasi pendamping kurir untuk mencatat paket COD —
 nama customer, nomor HP, harga COD, dan kode barang/resi — lengkap dengan
 pembayaran **QRIS dinamis** (nominal COD terisi otomatis, customer tinggal
-scan), **Dashboard Kurir** (paket dibawa / di gudang / retur / diterima
+scan), **Input Otomatis** (tempel teks, foto screenshot OCR, scan resi),
+**Dashboard Kurir** (paket dibawa / di gudang / retur / diterima
 customer, absensi, kalkulator estimasi penghasilan), dan laporan setoran.
 
 - 🌐 **Versi web:** https://kurirpintar.vercel.app
@@ -20,6 +21,28 @@ customer, absensi, kalkulator estimasi penghasilan), dan laporan setoran.
 
 ## Fitur
 
+- **MULAI OTOMATIS** (v1.4) — satu tombol: KurirPintar mengarahkan ke
+  aplikasi J&T Sprinter, membaca data paket yang tampil di layar
+  (AccessibilityService milik KurirPintar, hanya package Sprinter, tidak
+  mengetik/mengklik, tidak membaca password, data hanya lokal), lalu
+  rangkuman dashboard + paket baru tersimpan otomatis (dedupe resi).
+  Android mewajibkan izin aksesibilitas dinyalakan user satu kali secara
+  manual — tidak ada aplikasi yang bisa mengaktifkannya diam-diam;
+  setelah itu otomatis penuh. Yang terbaca hanya yang tampil di layar,
+  daftar panjang perlu di-scroll di Sprinter.
+- **Input Otomatis** (v1.4) — tidak perlu ketik satu-satu:
+  - **Tempel Teks Pintar** — salin teks dari Sprinter/WhatsApp, tempel,
+    nama customer, nomor HP (08/+62), COD, resi J&T, dan alamat dikenali
+    otomatis; banyak paket sekaligus (pisahkan baris kosong), resi ganda
+    dilewati, pratinjau bisa dikoreksi sebelum simpan.
+  - **Foto Screenshot (OCR)** — screenshot Sprinter/label dibaca di
+    perangkat dengan OCR native Tesseract4Android (Apache-2.0, bahasa
+    Indonesia, offline di APK; versi web memakai Tesseract.js CDN), hasilnya masuk parser
+    yang sama lalu pratinjau sebelum simpan. Screenshot dashboard
+    Sprinter juga bisa mengisi 4 angka Snapshot otomatis.
+  - **Scan Resi** — kamera membaca barcode label (BarcodeDetector /
+    ZXing MIT dibundel); resi yang sudah ada langsung dibuka detailnya.
+
 - **Dashboard Kurir** (layar pertama saat aplikasi dibuka) — kartu angka
   Hari Ini & Bulan Ini: paket **Dibawa**, **Di Gudang**, **Retur/Gagal**,
   **Diterima Customer**, COD terkumpul, COD belum tertagih, dan persentase
@@ -27,7 +50,7 @@ customer, absensi, kalkulator estimasi penghasilan), dan laporan setoran.
 - **Snapshot Sprinter** — isi 4 angka menurut aplikasi J&T (dibawa /
   gudang / retur / diterima) sekali sehari; dashboard membandingkannya
   dengan hitungan KurirPintar beserta selisihnya. Ini jembatan jujur
-  selama belum ada API resmi/OCR otomatis.
+  selama belum ada API resmi (sekarang bisa diisi otomatis dari foto screenshot).
 - **Absensi** — kalender bulan berjalan; ketuk tanggal untuk menandai
   Masuk / Libur / Izin / Sakit, ringkasan hari masuk & libur, tombol
   "Absen masuk hari ini".
@@ -68,11 +91,13 @@ customer, absensi, kalkulator estimasi penghasilan), dan laporan setoran.
 | `assets/index.html` | UI satu file mandiri (dipakai APK) |
 | `web/index.html` | UI yang sama persis untuk web |
 | `web/vercel.json` | Konfigurasi deploy Vercel |
-| `src/com/ayunda/kurirpintar/MainActivity.java` | WebView + bridge Android (buka URL/WA/telp/Maps, salin teks, buka Sprinter, simpan CSV, pemilih file) |
+| `src/com/ayunda/kurirpintar/MainActivity.java` | WebView + bridge Android (buka URL/WA/telp/Maps, salin teks, buka Sprinter, simpan CSV, pemilih file, izin kamera scan resi) |
 | `res/` | Ikon perisai hijau KurirPintar (paket + centang) dan warna brand |
 | `build.sh` | Build APK manual tanpa Gradle |
 | `tests/qris-dinamis.test.js` | Tes konversi QRIS + CRC + encode/decode QR |
 | `tests/dashboard.test.js` | Tes hitungan dashboard, absensi, kalkulator, snapshot |
+| `tests/parser-otomatis.test.js` | Tes parser tempel teks/OCR + ekstrak snapshot |
+| `unduh-ocr.sh` | Unduh bundel OCR offline (Tesseract.js) ke `assets/ocr/` sebelum build |
 
 ## Build APK
 
@@ -81,6 +106,7 @@ Catatan: d8 dari build-tools 34 bermasalah dengan JDK 21 — gunakan
 build-tools 35.
 
 ```sh
+bash unduh-ocr.sh   # sekali saja: OCR native offline (tidak di repo)
 bash build.sh
 # hasil: ~/workspace/apk-renovasi/hasil/KurirPintar.apk
 # verifikasi tanda tangan + badging dicetak di akhir build

@@ -12,7 +12,22 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.view.ViewGroup;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.content.ComponentName;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.provider.Settings;
+import android.text.TextUtils;
+import android.util.Base64;
+import com.googlecode.tesseract.android.TessBaseAPI;
+import org.json.JSONObject;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.util.zip.GZIPInputStream;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -42,9 +57,37 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
+        // OCR offline (Tesseract.js worker + data bahasa di assets/ocr)
+        // dimuat dari file:// — izinkan akses antar-file lokal aplikasi ini.
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        if (Build.VERSION.SDK_INT >= 23
+                && checkSelfPermission(Manifest.permission.CAMERA)
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, 43);
+        }
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                // Hanya kamera (scan resi); sumber daya lain ditolak.
+                for (String resource : request.getResources()) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                request.grant(new String[]{
+                                        PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                            }
+                        });
+                        return;
+                    }
+                }
+                request.deny();
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                              FileChooserParams params) {
@@ -135,6 +178,114 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "Gagal membuka Sprinter: " + e.getMessage();
             }
+        }
+
+
+        @JavascriptInterface
+        public boolean isAccessibilityEnabled() {
+            String enabled = Settings.Secure.getString(
+                    getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            if (enabled == null) return false;
+            ComponentName cn = new ComponentName(MainActivity.this, SprinterReaderService.class);
+            TextUtils.SimpleStringSplitter splitter = new TextUtils.SimpleStringSplitter(':');
+            splitter.setString(enabled);
+            while (splitter.hasNext()) {
+                ComponentName c = ComponentName.unflattenFromString(splitter.next());
+                if (cn.equals(c)) return true;
+            }
+            return false;
+        }
+
+        @JavascriptInterface
+        public String openAccessibilitySettings() {
+            // Deep link sedekat mungkin ke layanan KurirPintar (Android 13+),
+            // fallback daftar aksesibilitas umum.
+            try {
+                Intent intent = new Intent(
+                        "android.settings.ACCESSIBILITY_DETAILS_SETTINGS");
+                intent.putExtra("android.provider.extra.ACCESSIBILITY_COMPONENT_NAME",
+                        new ComponentName(MainActivity.this,
+                                SprinterReaderService.class).flattenToString());
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return "Nyalakan Pembaca Sprinter KurirPintar di halaman ini, sekali saja.";
+            } catch (Exception e) {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                    return "Pilih KurirPintar lalu nyalakan, sekali saja.";
+                } catch (Exception e2) {
+                    return "Pengaturan aksesibilitas tidak bisa dibuka: " + e2.getMessage();
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public String getSprinterReading() {
+            SharedPreferences sp = getSharedPreferences(
+                    SprinterReaderService.PREFS, Context.MODE_PRIVATE);
+            try {
+                JSONObject o = new JSONObject();
+                o.put("waktu", sp.getLong("waktu", 0));
+                o.put("teks", sp.getString("teks", ""));
+                return o.toString();
+            } catch (Exception e) {
+                return "{\"waktu\":0,\"teks\":\"\"}";
+            }
+        }
+
+        @JavascriptInterface
+        public void ocrImage(final String base64Jpeg) {
+            // OCR native offline (Tesseract4Android + bahasa Indonesia).
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String hasil = "";
+                    String galat = "";
+                    TessBaseAPI api = null;
+                    try {
+                        File dir = new File(getFilesDir(), "tessdata");
+                        File data = new File(dir, "ind.traineddata");
+                        if (!data.exists() || data.length() == 0) {
+                            dir.mkdirs();
+                            InputStream in = new GZIPInputStream(
+                                    getAssets().open("ocr/ind.traineddata.gz"));
+                            FileOutputStream out = new FileOutputStream(data);
+                            byte[] buf = new byte[65536];
+                            int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                            out.close();
+                            in.close();
+                        }
+                        byte[] bytes = Base64.decode(base64Jpeg, Base64.DEFAULT);
+                        Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                        if (bmp == null) throw new Exception("Gambar tidak terbaca");
+                        api = new TessBaseAPI();
+                        if (!api.init(getFilesDir().getAbsolutePath(), "ind")) {
+                            throw new Exception("Mesin OCR gagal mulai");
+                        }
+                        api.setPageSegMode(6);
+                        api.setImage(bmp);
+                        hasil = api.getUTF8Text();
+                        if (hasil == null) hasil = "";
+                    } catch (Exception e) {
+                        galat = e.getMessage() == null ? "OCR gagal" : e.getMessage();
+                    } finally {
+                        if (api != null) {
+                            try { api.recycle(); } catch (Exception ignored) {}
+                        }
+                    }
+                    final String js = "window.__ocrSelesai && window.__ocrSelesai("
+                            + JSONObject.quote(hasil) + "," + JSONObject.quote(galat) + ")";
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (webView != null) webView.evaluateJavascript(js, null);
+                        }
+                    });
+                }
+            }).start();
         }
 
         @JavascriptInterface

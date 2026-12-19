@@ -15,17 +15,29 @@ rm -rf "$WORK"; mkdir -p "$WORK/classes" "$WORK/dex" "$OUT"
   --manifest "$PROJ/AndroidManifest.xml" -A "$PROJ/assets" \
   --min-sdk-version 26 --target-sdk-version 34 "$WORK/res.zip"
 
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJAR" -cp "$AJAR" -d "$WORK/classes" \
-  "$PROJ/src/com/ayunda/kurirpintar/MainActivity.java"
+javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJAR" \
+  -cp "$AJAR:$PROJ/libs/tesseract4android.jar" -d "$WORK/classes" \
+  "$PROJ/src/com/ayunda/kurirpintar/MainActivity.java" \
+  "$PROJ/src/com/ayunda/kurirpintar/SprinterReaderService.java"
 "$BT/d8" --min-api 26 --lib "$AJAR" --output "$WORK/dex" \
-  $(find "$WORK/classes" -name '*.class')
+  $(find "$WORK/classes" -name '*.class') "$PROJ/libs/tesseract4android.jar"
 
 cp "$WORK/base.apk" "$WORK/unsigned.apk"
-python3 - "$WORK/unsigned.apk" "$WORK/dex/classes.dex" <<'PY'
+PROJ_DIR="$PROJ" python3 - "$WORK/unsigned.apk" "$WORK/dex/classes.dex" <<'PY'
 import sys, zipfile
 apk, dex = sys.argv[1], sys.argv[2]
+import os
+proj = os.path.dirname(os.path.dirname(os.path.abspath(apk))) if False else None
 with zipfile.ZipFile(apk, "a", zipfile.ZIP_DEFLATED) as z:
     z.write(dex, "classes.dex")
+    # Library native OCR (Tesseract4Android) untuk arm64 + armeabi
+    jni = os.path.join(os.environ.get("PROJ_DIR", ""), "libs", "jni")
+    for abi in ("arm64-v8a", "armeabi-v7a"):
+        folder = os.path.join(jni, abi)
+        if os.path.isdir(folder):
+            for nama in sorted(os.listdir(folder)):
+                if nama.endswith(".so"):
+                    z.write(os.path.join(folder, nama), "lib/" + abi + "/" + nama)
 PY
 
 "$BT/zipalign" -p -f 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
