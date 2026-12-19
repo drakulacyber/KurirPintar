@@ -1,29 +1,68 @@
-# KurirPintar
+# 🛡️ KurirPintar
 
-Aplikasi pendamping kurir (bukan aplikasi resmi J&T/Sprinter). Offline, data
-tersimpan lokal (localStorage), tanpa akun/server/tracking, dan tidak
-menyimpan ID/password apa pun. Login tetap di aplikasi Sprinter resmi;
-KurirPintar adalah jembatan aman: buka Sprinter, salin resi, impor
-screenshot/CSV, catat nama customer, no HP, COD, resi, status, dan laporan.
+**Cerdas • aman • setoran jelas**
 
-Blueprint: `../blueprint-kurirpintar-v3.png` (4 layar: Beranda,
-Tambah/Edit Paket, Detail Customer, Koneksi & Laporan).
+KurirPintar adalah aplikasi pendamping kurir untuk mencatat paket COD —
+nama customer, nomor HP, harga COD, dan kode barang/resi — lengkap dengan
+pembayaran **QRIS dinamis** (nominal COD terisi otomatis, customer tinggal
+scan) dan laporan setoran harian.
 
-## Struktur
+- 🌐 **Versi web:** https://kurirpintar.vercel.app
+- 📱 **APK Android:** offline, data tersimpan lokal di HP
+- 🔒 **Aman:** tanpa akun, tanpa server, tanpa tracking, dan tidak pernah
+  menyimpan ID/password apa pun
 
-- `assets/index.html` — UI yang sama untuk APK dan web (satu file mandiri)
-- `src/com/ayunda/kurirpintar/MainActivity.java` — WebView + bridge Android
-  (buka URL/WA/telp/maps, salin teks, buka Sprinter, simpan CSV, pemilih file)
-- `res/` — ikon perisai hijau KurirPintar + warna
-- `web/` — versi web statis siap deploy Vercel (`index.html` + `vercel.json`)
-- `build.sh` — build APK manual tanpa Gradle
+> KurirPintar adalah aplikasi pendamping mandiri, bukan aplikasi resmi
+> J&T/Sprinter. Login tetap dilakukan di aplikasi Sprinter resmi;
+> KurirPintar menjadi jembatan aman di sampingnya (buka Sprinter, salin
+> resi, impor screenshot/CSV).
+
+## Fitur
+
+- **Beranda** — ringkasan paket, pencarian nama/resi/no HP, filter status
+  (Belum / Di Jalan / Terkirim / Gagal), aksi cepat WhatsApp, telepon,
+  Maps, dan selesai.
+- **Tambah/Edit Paket** — nama customer, nomor HP, harga COD (Rp),
+  kode barang/resi, alamat & catatan, status pengiriman.
+- **Detail Customer** — hubungi via WhatsApp/telepon, buka Maps, salin
+  resi, tandai terkirim dengan waktu, gagal/retur, edit/hapus.
+- **QRIS dinamis** — pasang gambar QRIS (DANA Bisnis / Merchant BCA)
+  sekali saja; aplikasi membaca payload-nya secara offline, lalu di tiap
+  paket COD menampilkan QRIS dengan **nominal sudah terisi otomatis**
+  (konversi EMVCo: tag 01 → `12`, tag 54 = nominal, CRC16-CCITT tag 63
+  dihitung ulang). Bila payload tidak terbaca, otomatis kembali ke gambar
+  QRIS statis + nominal besar untuk diisi manual.
+- **Koneksi & Laporan** — buka Sprinter yang sudah login, salin resi
+  otomatis, impor screenshot/CSV, ekspor laporan CSV, total COD terkumpul
+  hari ini, hapus data terkirim lama (dengan konfirmasi).
+
+## Cara pakai QRIS
+
+1. Buat QRIS usaha di **DANA Bisnis** atau **Merchant BCA**, simpan
+   gambarnya.
+2. Di KurirPintar buka menu **Koneksi → Pasang QRIS**, pilih gambar itu.
+   Status "nominal otomatis" berarti payload terbaca dan QRIS dinamis siap.
+3. Di paket COD, ketuk tombol **QRIS** — customer scan dari bank/e-wallet
+   apa pun, nominal sudah terisi. Setelah dibayar, ketuk
+   **Sudah dibayar — tandai terkirim**.
+
+## Struktur proyek
+
+| Path | Isi |
+|---|---|
+| `assets/index.html` | UI satu file mandiri (dipakai APK) |
+| `web/index.html` | UI yang sama persis untuk web |
+| `web/vercel.json` | Konfigurasi deploy Vercel |
+| `src/com/ayunda/kurirpintar/MainActivity.java` | WebView + bridge Android (buka URL/WA/telp/Maps, salin teks, buka Sprinter, simpan CSV, pemilih file) |
+| `res/` | Ikon perisai hijau KurirPintar (paket + centang) dan warna brand |
+| `build.sh` | Build APK manual tanpa Gradle |
+| `tests/qris-dinamis.test.js` | Tes konversi QRIS + CRC + encode/decode QR |
 
 ## Build APK
 
-Prasyarat (sudah ada di mesin Ayunda): JDK 21 di `~/workspace/tools/jdk`,
-Android platform 34 + build-tools 35 di `~/workspace/tools/android-sdk`.
-Catatan: d8 dari build-tools 34 NPE pada anotasi `@JavascriptInterface`
-dengan JDK 21 — gunakan build-tools 35.
+Prasyarat: JDK 21 dan Android SDK (platform 34, build-tools 35).
+Catatan: d8 dari build-tools 34 bermasalah dengan JDK 21 — gunakan
+build-tools 35.
 
 ```sh
 bash build.sh
@@ -32,16 +71,17 @@ bash build.sh
 ```
 
 Keystore `kurirpintar.keystore` dibuat otomatis saat build pertama dan
-TIDAK ikut di zip sumber. Simpan keystore baik-baik: update APK berikutnya
-harus ditandatangani kunci yang sama agar bisa menimpa instalasi lama.
+**tidak pernah ikut** ke repo/zip sumber. Simpan keystore baik-baik:
+update APK berikutnya harus ditandatangani kunci yang sama agar bisa
+menimpa instalasi lama tanpa kehilangan data.
 
-Pasang di HP: salin `KurirPintar.apk` ke HP, buka file-nya, izinkan
-"pasang aplikasi tidak dikenal" untuk aplikasi file manager bila diminta.
+Pasang di HP: salin APK ke HP, buka file-nya, izinkan "pasang aplikasi
+tidak dikenal" untuk aplikasi file manager bila diminta.
 
-## Deploy web ke Vercel (manual oleh pemilik akun)
+## Deploy web ke Vercel
 
-Belum di-deploy dan tidak ada login yang dilakukan dari proyek ini.
-Setelah akun Vercel terhubung, dari folder proyek:
+Versi web live di https://kurirpintar.vercel.app (root deploy: folder
+`web/`, framework: Other, tanpa build command). Deploy manual:
 
 ```sh
 cd web
@@ -49,15 +89,41 @@ vercel        # preview
 vercel --prod # production
 ```
 
-Atau impor folder `web/` lewat dashboard Vercel (framework: Other,
-tanpa build command, output directory: `.`). Data web tersimpan di
-localStorage browser masing-masing; tombol Buka Sprinter hanya berfungsi
-di APK, di web menampilkan penjelasan.
+Data web tersimpan di localStorage browser masing-masing; tombol
+"Buka Sprinter" hanya berfungsi di APK, di web menampilkan penjelasan.
+
+## Tes
+
+```sh
+node tests/qris-dinamis.test.js
+```
+
+Memverifikasi CRC16-CCITT (vektor baku `123456789` → `29B1`), konversi
+payload QRIS statis sintetis menjadi dinamis (tag 01/54/63), dan QR hasil
+encode yang di-decode kembali harus identik dengan payload dinamisnya.
+
+## Keamanan & privasi
+
+- Tidak ada login langsung ke akun Sprinter (membutuhkan API resmi) dan
+  KurirPintar tidak meminta, menyimpan, atau mengirim ID/password.
+- Semua data paket dan gambar/payload QRIS hanya tersimpan lokal di
+  perangkat (localStorage); tidak ada server dan tidak ada tracking.
+- Library pihak ketiga yang dibundel offline di dalam satu file HTML:
+  [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (MIT) untuk membaca QR dari
+  gambar, dan [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
+  1.4.4 (MIT) untuk membuat QR dinamis. Lisensi MIT masing-masing tercantum
+  di dalam file.
 
 ## Batasan jujur
 
-- Tidak ada login langsung ke akun Sprinter (butuh API resmi).
-- Scan/foto dan impor screenshot: foto bisa dipilih dan ditampilkan,
-  OCR otomatis belum aktif — isi kolom manual sambil melihat foto.
+- Impor screenshot: foto bisa dipilih dan ditampilkan, OCR otomatis
+  nama/HP/COD/resi belum aktif — isi kolom manual sambil melihat foto.
+- QRIS dinamis membutuhkan payload yang terbaca dari gambar; gambar yang
+  buram/terpotong akan memakai mode statis (nominal diisi manual).
 - Belum dites di HP fisik; verifikasi sebatas build, tanda tangan,
-  manifest, dan sintaks JS.
+  manifest, sintaks JS, dan tes otomatis QRIS di atas.
+
+## Lisensi
+
+Kode KurirPintar: hak cipta pemilik repo, lisensi belum ditentukan.
+Library pihak ketiga di atas berlisensi MIT sesuai keterangan masing-masing.
