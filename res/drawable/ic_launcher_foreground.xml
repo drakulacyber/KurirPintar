@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- perisai putih -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,14 L84,26 L84,52 C84,72 71,86 54,94 C37,86 24,72 24,52 L24,26 Z"/>
+    <!-- paket hijau -->
+    <path android:fillColor="#16A34A"
+        android:pathData="M54,30 L72,40 L54,50 L36,40 Z"/>
+    <path android:fillColor="#BBF7D0"
+        android:pathData="M36,40 L54,50 L54,68 L36,58 Z"/>
+    <path android:fillColor="#DCFCE7"
+        android:pathData="M72,40 L54,50 L54,68 L72,58 Z"/>
+    <!-- centang -->
+    <path android:fillColor="#16A34A"
+        android:pathData="M44,74 L51,81 L66,64 L61,59 L51,71 L49,69 Z"/>
+</vector>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KurirPintar</title>
+<style>
+:root{--hijau:#16a34a;--hijau2:#65a30d;--latar:#f1f5f2;--teks:#0f172a;--abu:#64748b;--garis:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--latar);color:var(--teks);padding-bottom:84px}
+header{background:linear-gradient(120deg,#15803d,#65a30d);color:#fff;padding:20px 18px 24px;border-radius:0 0 26px 26px}
+header h1{margin:0;font-size:26px;display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:26px}
+header p{margin:6px 0 0 58px;opacity:.92;font-size:14px}
+main{padding:16px;max-width:640px;margin:0 auto}
+.view{display:none}.view.aktif{display:block}
+.ringkas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.kotak{background:#fff;border:1px solid var(--garis);border-radius:18px;padding:14px;text-align:center}
+.kotak b{font-size:30px;color:var(--hijau);display:block}.kotak span{font-size:13px;color:var(--abu)}
+input,textarea,select{width:100%;padding:14px;border:1.5px solid #cbd5e1;border-radius:14px;font-size:16px;background:#fff;margin:4px 0 14px}
+label{font-size:14px;font-weight:700;color:#475569}
+.filter{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.chip{border:0;border-radius:99px;padding:10px 18px;background:#e2e8f0;color:#475569;font-weight:800;font-size:15px;white-space:nowrap}
+.chip.aktif{background:linear-gradient(120deg,var(--hijau),var(--hijau2));color:#fff}
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:20px;padding:16px;margin-bottom:12px}
+.kartu .atas{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nama{font-size:19px;font-weight:800}.cod{color:var(--hijau);font-weight:800;font-size:17px;margin-top:2px}
+.resi{color:var(--abu);font-size:14px;margin-top:2px;word-break:break-all}
+.status{border-radius:99px;padding:5px 12px;font-size:12px;font-weight:900;color:#fff;background:#f59e0b;white-space:nowrap}
+.status.jalan{background:#2563eb}.status.terkirim{background:var(--hijau)}.status.gagal{background:#dc2626}
+.aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font-family:inherit;cursor:pointer}
+.kecil{border:0;border-radius:11px;padding:10px 13px;background:#f1f5f9;color:#334155;font-weight:800;font-size:14px}
+.kecil.hijau{background:#dcfce7;color:#166534}.kecil.biru{background:#dbeafe;color:#1d4ed8}
+.besar{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(120deg,var(--hijau),var(--hijau2));margin:6px 0}
+.besar.abu{background:#e2e8f0;color:#475569}.besar.biru{background:#2563eb}.besar.gelap{background:#0f172a}.besar.putih{background:#fff;color:#b91c1c;border:1.5px solid #fca5a5}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.baris{background:#fff;border:1px solid var(--garis);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.baris small{color:var(--abu);font-weight:700;display:block}.baris b{font-size:18px}
+.peringatan{background:#fffbeb;border:1.5px solid #fcd34d;border-radius:18px;padding:16px;margin-bottom:14px}
+.peringatan b{font-size:18px}.peringatan p{color:#475569;margin:6px 0 0;line-height:1.45}
+.item{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--garis);border-radius:16px;padding:14px 16px;margin-bottom:10px;width:100%;text-align:left}
+.item .ikon{width:46px;height:46px;border-radius:50%;background:#dcfce7;display:grid;place-items:center;font-size:21px;flex:none}
+.item b{font-size:16px;display:block}.item span{color:var(--abu);font-size:14px}
+.total{background:#0f172a;color:#fff;border-radius:18px;padding:18px;margin:14px 0}
+.total small{color:#bfdbfe}.total b{font-size:30px;display:block;margin-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--garis);display:grid;grid-template-columns:1fr 1fr 1fr;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;font-size:14px;font-weight:800;color:var(--abu);padding:10px;border-radius:14px}
+nav button.aktif{background:#dcfce7;color:#166534}
+.kosong{text-align:center;color:var(--abu);padding:36px 16px;line-height:1.5}
+#pratinjau{max-width:100%;border-radius:16px;display:none;margin:8px 0}
+.kecilteks{color:var(--abu);font-size:13px;line-height:1.5}h2{margin:4px 0 14px}
+#layarQris{position:fixed;inset:0;background:#fff;z-index:50;display:none;overflow:auto;padding:24px 18px;text-align:center}
+#layarQris.aktif{display:block}#layarQris img{max-width:min(92vw,420px);width:100%;border:2px solid var(--garis);border-radius:20px}
+#layarQris .nominal{font-size:38px;font-weight:900;color:var(--hijau);margin:10px 0 2px}
+#pratinjauQris{max-width:220px;width:100%;border-radius:16px;display:none;margin:8px auto}
+</style></head><body>
+<header><h1><span class="logo">🛡️</span> KurirPintar</h1><p id="subjudul">Cerdas • aman • setoran jelas</p></header>
+<main>
+<section class="view aktif" id="view-beranda">
+<div class="ringkas" id="ringkasan"></div>
+<input id="cari" type="search" placeholder="🔍 Cari nama / resi / no HP…" autocomplete="off">
+<div class="filter" id="filter"></div><div id="daftar"></div>
+<button class="besar" id="btnTambah">＋ TAMBAH PAKET</button></section>
+
+<section class="view" id="view-form"><h2 id="judulForm">Tambah Paket</h2>
+<div class="duo"><button class="besar biru" id="btnScan" type="button">▣ Scan / Foto</button>
+<button class="besar gelap" id="btnImporCsvForm" type="button">⬇ Impor CSV</button></div>
+<img id="pratinjau" alt="Pratinjau foto label/screenshot">
+<p class="kecilteks" id="catatanFoto" style="display:none">Foto terpilih. OCR otomatis belum aktif di versi ini — isi kolom di bawah sambil melihat foto labelnya.</p>
+<input type="file" id="fileFoto" accept="image/*" hidden>
+<input type="file" id="fileCsv" accept=".csv,text/csv,text/plain" hidden>
+<form id="formPaket"><input type="hidden" id="fId">
+<label>Nama customer</label><input id="fNama" required placeholder="cth: Budi Santoso" autocomplete="off">
+<label>Nomor HP customer</label><input id="fHp" type="tel" inputmode="tel" placeholder="cth: 081234567890" autocomplete="off">
+<label>Harga COD (Rp)</label><input id="fCod" type="number" inputmode="numeric" min="0" step="1" placeholder="cth: 150000">
+<label>Kode barang / resi</label><input id="fResi" placeholder="cth: JT1234567890" autocomplete="off">
+<label>Alamat &amp; catatan</label><textarea id="fAlamat" rows="3" placeholder="Jalan, patokan, titip satpam, dll"></textarea>
+<label>Status</label><select id="fStatus"><option value="belum">Belum diantar</option><option value="jalan">Dalam perjalanan</option><option value="terkirim">Terkirim</option><option value="gagal">Gagal / retur</option></select>
+<div class="duo"><button class="besar abu" type="button" id="btnBatalForm">Batal</button><button class="besar" type="submit">SIMPAN</button></div>
+<p class="kecilteks" style="text-align:center">Data tersimpan lokal di HP • bisa offline • tanpa akun</p></form></section>
+
+<section class="view" id="view-detail"><div id="detailIsi"></div></section>
+
+<section class="view" id="view-koneksi"><h2>Koneksi &amp; Laporan</h2>
+<div class="peringatan"><small style="color:#92400e;font-weight:900">STATUS KONEKSI</small><br><b>Belum login langsung</b>
+<p>Tanpa API resmi, akun tidak dihubungkan diam-diam. KurirPintar tidak menyimpan ID/password apa pun. Login tetap di aplikasi Sprinter resmi; KurirPintar jadi jembatan aman di sampingnya.</p></div>
+<button class="item" id="btnSprinter"><span class="ikon">↗️</span><span><b>Buka Sprinter</b><span>Lompat ke aplikasi asli yang sudah login</span></span></button>
+<button class="item" id="btnSalinResi"><span class="ikon">⧉</span><span><b>Salin resi otomatis</b><span>Resi paket belum terkirim teratas, tempel di pencarian Sprinter</span></span></button>
+<button class="item" id="btnImporScreenshot"><span class="ikon">▣</span><span><b>Impor screenshot</b><span>Pilih foto dari Sprinter; OCR nama/HP/COD/resi menyusul, isi manual dulu</span></span></button>
+<button class="item" id="btnImporCsv"><span class="ikon">⬇️</span><span><b>Impor CSV</b><span>Kolom: nama,hp,cod,resi,alamat,status</span></span></button>
+<div class="baris"><small>QRIS SAYA (DANA / BCA)</small><b id="statusQris">Belum dipasang</b><img id="pratinjauQris" alt="Pratinjau QRIS saya"><p class="kecilteks">Pasang gambar QRIS dari DANA Bisnis / Merchant BCA sekali saja. Nanti di tiap paket ada tombol QRIS: customer scan dari HP-nya, nominal COD tampil besar di layar. Gambar hanya tersimpan di HP ini.</p><div class="duo"><button class="besar" id="btnPasangQris" type="button">▣ Pasang QRIS</button><button class="besar putih" id="btnHapusQris" type="button">Hapus QRIS</button></div><input type="file" id="fileQris" accept="image/*" hidden></div>
+<div class="total"><small>COD terkumpul hari ini</small><b id="totalCod">Rp0</b><small id="totalCodBelum"></small></div>
+<button class="besar biru" id="btnEkspor">EKSPOR LAPORAN CSV</button>
+<button class="besar putih" id="btnHapusLama">HAPUS DATA TERKIRIM LAMA</button>
+<p class="kecilteks">Hapus data lama = paket Terkirim yang waktu terkirimnya bukan hari ini. Selalu diminta konfirmasi.</p></section>
+</main>
+<div id="layarQris"><h2>Scan QRIS untuk bayar COD</h2><div id="qrisNama" class="kecilteks"></div><div class="nominal" id="qrisNominal">Rp0</div><p class="kecilteks">Customer scan kode ini, lalu masukkan nominal persis seperti di atas.</p><img id="qrisGambar" alt="Kode QRIS saya"><button class="besar" id="btnQrisLunas">✓ SUDAH DIBAYAR — TANDAI TERKIRIM</button><button class="besar abu" id="btnQrisTutup">Tutup</button></div>
+<nav><button data-nav="beranda" class="aktif">🏠 Beranda</button><button data-nav="form">＋ Paket</button><button data-nav="koneksi">🔗 Koneksi</button></nav>
+<script>
+"use strict";
+var KUNCI="kurirpintar_paket_v1";
+var STATUS={belum:"BELUM",jalan:"DIJALAN",terkirim:"TERKIRIM",gagal:"GAGAL"};
+var STATUS_PANJANG={belum:"Belum diantar",jalan:"Dalam perjalanan",terkirim:"Terkirim",gagal:"Gagal / retur"};
+var paket=[],filterAktif="semua",detailId=null;
+function $(id){return document.getElementById(id);}
+function kini(){return Date.now();}
+function contohAwal(){var t=kini();return[
+{id:"c1",nama:"[CONTOH] Budi Santoso",hp:"081234567890",cod:150000,resi:"JT1234567890",alamat:"Jl. Merdeka No. 10, pagar hitam",status:"belum",dibuat:t,terkirimPada:null},
+{id:"c2",nama:"[CONTOH] Siti Rahma",hp:"081298765432",cod:75500,resi:"JT0987654321",alamat:"Jl. Kenanga No. 3",status:"terkirim",dibuat:t,terkirimPada:t}];}
+function muat(){try{var m=localStorage.getItem(KUNCI);if(m===null){paket=contohAwal();simpan();}else paket=JSON.parse(m)||[];}catch(e){paket=[];}}
+function simpan(){try{localStorage.setItem(KUNCI,JSON.stringify(paket));}catch(e){}}
+function rupiah(n){return "Rp"+String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function hpInternasional(hp){var d=String(hp||"").replace(/\D/g,"");if(d.indexOf("0")===0)d="62"+d.slice(1);else if(d.indexOf("8")===0)d="62"+d;return d;}
+function buka(url){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(url);else window.open(url,"_blank");}
+function salin(teks){if(window.AndroidBridge&&AndroidBridge.copyText)AndroidBridge.copyText(teks);
+else if(navigator.clipboard)navigator.clipboard.writeText(teks).then(function(){alert("Disalin: "+teks);});
+else prompt("Salin manual:",teks);}
+function hariIni(ts){if(!ts)return false;var a=new Date(ts),b=new Date();return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+function waktuTeks(ts){var d=new Date(ts);return ("0"+d.getHours()).slice(-2)+"."+("0"+d.getMinutes()).slice(-2);}
+function cariPaket(id){for(var i=0;i<paket.length;i++)if(paket[i].id===id)return paket[i];return null;}
+function tampil(view){["beranda","form","detail","koneksi"].forEach(function(v){$("view-"+v).classList.toggle("aktif",v===view);});
+document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("aktif",b.getAttribute("data-nav")===view);});window.scrollTo(0,0);}
+function kotak(n,l){return '<div class="kotak"><b>'+n+'</b><span>'+l+'</span></div>';}
+function render(){
+var terkirim=paket.filter(function(p){return p.status==="terkirim";});
+var sisa=paket.filter(function(p){return p.status==="belum"||p.status==="jalan";}).length;
+$("ringkasan").innerHTML=kotak(paket.length,"Paket")+kotak(terkirim.length,"Terkirim")+kotak(sisa,"Sisa");
+$("subjudul").textContent=paket.length+" paket • "+sisa+" sisa hari ini";
+var codMasuk=terkirim.filter(function(p){return hariIni(p.terkirimPada);}).reduce(function(s,p){return s+(Number(p.cod)||0);},0);
+var codBelum=paket.filter(function(p){return p.status!=="terkirim";}).reduce(function(s,p){return s+(Number(p.cod)||0);},0);
+$("totalCod").textContent=rupiah(codMasuk);$("totalCodBelum").textContent="COD belum masuk: "+rupiah(codBelum);
+var chips=[["semua","Semua"],["belum","Belum"],["jalan","Di Jalan"],["terkirim","Terkirim"],["gagal","Gagal"]];
+$("filter").innerHTML=chips.map(function(c){return '<button class="chip'+(filterAktif===c[0]?" aktif":"")+'" data-filter="'+c[0]+'">'+c[1]+"</button>";}).join("");
+var q=($("cari").value||"").toLowerCase();var urut={belum:0,jalan:1,gagal:2,terkirim:3};
+var daftar=paket.filter(function(p){if(filterAktif!=="semua"&&p.status!==filterAktif)return false;
+if(!q)return true;return (p.nama+" "+p.resi+" "+p.hp).toLowerCase().indexOf(q)>=0;})
+.sort(function(a,b){return (urut[a.status]-urut[b.status])||(b.dibuat-a.dibuat);});
+if(!daftar.length){$("daftar").innerHTML='<div class="kosong">Belum ada paket di sini.<br>Ketuk <b>＋ TAMBAH PAKET</b> untuk mulai mencatat.</div>';return;}
+$("daftar").innerHTML=daftar.map(function(p){
+var st=STATUS[p.status]+(p.status==="terkirim"&&p.terkirimPada?" "+waktuTeks(p.terkirimPada):"");
+var h='<div class="kartu"><div class="atas"><div><div class="nama">'+esc(p.nama)+'</div><div class="cod">COD '+rupiah(p.cod)+'</div><div class="resi">Resi '+esc(p.resi||"-")+'</div></div><span class="status '+p.status+'">'+st+'</span></div><div class="aksi">';
+if(p.hp)h+='<button class="kecil hijau" data-aksi="wa" data-id="'+p.id+'">WA</button><button class="kecil biru" data-aksi="telp" data-id="'+p.id+'">Telp</button>';
+h+='<button class="kecil" data-aksi="maps" data-id="'+p.id+'">Maps</button>';
+if(p.status!=="terkirim"&&(Number(p.cod)||0)>0)h+='<button class="kecil hijau" data-aksi="qris" data-id="'+p.id+'">▣ QRIS</button>';
+if(p.status!=="terkirim")h+='<button class="kecil hijau" data-aksi="selesai" data-id="'+p.id+'">✓ Selesai</button>';
+h+='<button class="kecil" data-aksi="detail" data-id="'+p.id+'">Detail</button></div></div>';return h;}).join("");}
+function renderDetail(){var p=cariPaket(detailId);if(!p){tampil("beranda");return;}
+var h='<h2>'+esc(p.nama)+'</h2><p class="kecilteks">'+STATUS_PANJANG[p.status]+' • COD '+rupiah(p.cod)+(p.terkirimPada?" • terkirim "+waktuTeks(p.terkirimPada):"")+'</p>';
+h+='<div class="baris"><small>Nomor HP</small><b>'+esc(p.hp||"-")+'</b></div>';
+h+='<div class="baris"><small>Kode / resi</small><b>'+esc(p.resi||"-")+'</b></div>';
+h+='<div class="baris"><small>Alamat &amp; catatan</small><b>'+esc(p.alamat||"-")+'</b></div>';
+h+='<div class="duo"><button class="besar" data-aksi="wa" data-id="'+p.id+'">WhatsApp</button><button class="besar biru" data-aksi="telp" data-id="'+p.id+'">Telepon</button></div>';
+h+='<div class="duo"><button class="besar gelap" data-aksi="maps" data-id="'+p.id+'">Buka Maps</button><button class="besar abu" data-aksi="salin" data-id="'+p.id+'">Salin Resi</button></div>';
+if(p.status!=="terkirim"&&(Number(p.cod)||0)>0)h+='<button class="besar" data-aksi="qris" data-id="'+p.id+'">▣ TAMPILKAN QRIS — '+rupiah(p.cod)+'</button>';
+if(p.status!=="terkirim")h+='<button class="besar" data-aksi="selesai" data-id="'+p.id+'">✓ TANDAI TERKIRIM</button>';
+else h+='<button class="besar abu" data-aksi="batalSelesai" data-id="'+p.id+'">↩ Batal Terkirim</button>';
+if(p.status==="belum")h+='<button class="besar biru" data-aksi="jalan" data-id="'+p.id+'">🛵 Berangkat (Dalam Perjalanan)</button>';
+if(p.status!=="gagal")h+='<button class="besar putih" data-aksi="gagal" data-id="'+p.id+'">Gagal / Retur</button>';
+h+='<div class="duo"><button class="besar abu" data-aksi="edit" data-id="'+p.id+'">✏️ Edit</button><button class="besar putih" data-aksi="hapus" data-id="'+p.id+'">🗑️ Hapus</button></div>';
+h+='<button class="besar abu" id="btnKembali">← Kembali ke Beranda</button>';
+$("detailIsi").innerHTML=h;$("btnKembali").addEventListener("click",function(){tampil("beranda");});}
+function aksiPaket(aksi,id){var p=cariPaket(id);if(!p)return;
+if(aksi==="wa"){var pesan="Halo "+p.nama+", saya kurir pengantar paket Anda. Resi "+(p.resi||"-")+", COD "+rupiah(p.cod)+". Mohon siapkan pembayaran dan pastikan ada yang menerima. Terima kasih 🙏";
+buka("https://wa.me/"+hpInternasional(p.hp)+"?text="+encodeURIComponent(pesan));}
+else if(aksi==="telp")buka("tel:"+String(p.hp||"").replace(/[^\d+]/g,""));
+else if(aksi==="maps")buka("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.alamat||p.nama));
+else if(aksi==="salin")salin(p.resi||"");
+else if(aksi==="qris")tampilQris(p);
+else if(aksi==="selesai"){p.status="terkirim";p.terkirimPada=kini();simpan();render();renderDetail();}
+else if(aksi==="batalSelesai"){p.status="belum";p.terkirimPada=null;simpan();render();renderDetail();}
+else if(aksi==="jalan"){p.status="jalan";simpan();render();renderDetail();}
+else if(aksi==="gagal"){if(confirm("Tandai paket "+p.nama+" gagal / retur?")){p.status="gagal";simpan();render();renderDetail();}}
+else if(aksi==="hapus"){if(confirm("Hapus paket "+p.nama+"?")){paket=paket.filter(function(x){return x.id!==id;});simpan();render();tampil("beranda");}}
+else if(aksi==="edit")bukaForm(p);
+else if(aksi==="detail"){detailId=id;renderDetail();tampil("detail");}}
+function bukaForm(p){$("judulForm").textContent=p?"Edit Paket":"Tambah Paket";
+$("fId").value=p?p.id:"";$("fNama").value=p?p.nama:"";$("fHp").value=p?p.hp:"";
+$("fCod").value=p?p.cod:"";$("fResi").value=p?p.resi:"";$("fAlamat").value=p?p.alamat:"";
+$("fStatus").value=p?p.status:"belum";tampil("form");}
+function csvSel(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function buatCsv(){var baris=["nama,hp,cod,resi,alamat,status,terkirim_pada"];
+paket.forEach(function(p){baris.push([p.nama,p.hp,p.cod,p.resi,p.alamat,STATUS_PANJANG[p.status],p.terkirimPada?new Date(p.terkirimPada).toISOString():""].map(csvSel).join(","));});
+return baris.join("\n");}
+function eksporCsv(){var nama="kurirpintar-laporan.csv",isi=buatCsv();
+if(window.AndroidBridge&&AndroidBridge.saveCsv){alert(AndroidBridge.saveCsv(nama,isi));return;}
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([isi],{type:"text/csv"}));a.download=nama;a.click();}
+function parseCsv(teks){var hasil=[],baris=[],sel="",dalam=false;
+for(var i=0;i<teks.length;i++){var c=teks[i];
+if(dalam){if(c==='"'){if(teks[i+1]==='"'){sel+='"';i++;}else dalam=false;}else sel+=c;}
+else if(c==='"')dalam=true;
+else if(c===","){baris.push(sel);sel="";}
+else if(c==="\n"||c==="\r"){if(c==="\r"&&teks[i+1]==="\n")i++;baris.push(sel);sel="";if(baris.join("").trim())hasil.push(baris);baris=[];}
+else sel+=c;}
+baris.push(sel);if(baris.join("").trim())hasil.push(baris);return hasil;}
+function imporCsv(teks){var rows=parseCsv(teks),n=0;
+rows.forEach(function(r,idx){if(idx===0&&/nama/i.test(r[0]||""))return;
+if(!r[0]||!r[0].trim())return;
+var st=String(r[5]||"").toLowerCase(),status="belum";
+if(st.indexOf("terkirim")>=0)status="terkirim";else if(st.indexOf("jalan")>=0||st.indexOf("perjalanan")>=0)status="jalan";else if(st.indexOf("gagal")>=0||st.indexOf("retur")>=0)status="gagal";
+paket.unshift({id:"p"+kini()+Math.floor(Math.random()*1e6),nama:r[0].trim(),hp:(r[1]||"").trim(),cod:Number(String(r[2]||"").replace(/\D/g,""))||0,resi:(r[3]||"").trim(),alamat:(r[4]||"").trim(),status:status,dibuat:kini(),terkirimPada:status==="terkirim"?kini():null});n++;});
+simpan();render();alert(n+" paket berhasil diimpor.");tampil("beranda");}
+document.addEventListener("click",function(e){
+var b=e.target.closest("[data-aksi]");if(b){aksiPaket(b.getAttribute("data-aksi"),b.getAttribute("data-id"));return;}
+var f=e.target.closest("[data-filter]");if(f){filterAktif=f.getAttribute("data-filter");render();return;}
+var nav=e.target.closest("[data-nav]");if(nav){if(nav.getAttribute("data-nav")==="form")bukaForm(null);else tampil(nav.getAttribute("data-nav"));}});
+$("cari").addEventListener("input",render);
+$("btnTambah").addEventListener("click",function(){bukaForm(null);});
+$("btnBatalForm").addEventListener("click",function(){tampil("beranda");});
+$("formPaket").addEventListener("submit",function(e){e.preventDefault();
+var id=$("fId").value,status=$("fStatus").value;
+var data={nama:$("fNama").value.trim(),hp:$("fHp").value.trim(),cod:Number($("fCod").value)||0,resi:$("fResi").value.trim(),alamat:$("fAlamat").value.trim(),status:status};
+if(id){var p=cariPaket(id);Object.assign(p,data);if(status==="terkirim"&&!p.terkirimPada)p.terkirimPada=kini();if(status!=="terkirim")p.terkirimPada=null;}
+else paket.unshift(Object.assign({id:"p"+kini(),dibuat:kini(),terkirimPada:status==="terkirim"?kini():null},data));
+simpan();render();tampil("beranda");});
+$("btnScan").addEventListener("click",function(){$("fileFoto").click();});
+$("btnImporScreenshot").addEventListener("click",function(){$("fileFoto").click();});
+$("fileFoto").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;
+var url=URL.createObjectURL(f);bukaForm(null);
+var img=$("pratinjau");img.src=url;img.style.display="block";$("catatanFoto").style.display="block";});
+$("btnImporCsvForm").addEventListener("click",function(){$("fileCsv").click();});
+$("btnImporCsv").addEventListener("click",function(){$("fileCsv").click();});
+$("fileCsv").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;
+var r=new FileReader();r.onload=function(){imporCsv(String(r.result||""));};r.readAsText(f);this.value="";});
+$("btnEkspor").addEventListener("click",eksporCsv);
+$("btnHapusLama").addEventListener("click",function(){
+var lama=paket.filter(function(p){return p.status==="terkirim"&&!hariIni(p.terkirimPada);});
+if(!lama.length){alert("Tidak ada data terkirim lama.");return;}
+if(confirm("Hapus "+lama.length+" paket terkirim lama?")){paket=paket.filter(function(p){return !(p.status==="terkirim"&&!hariIni(p.terkirimPada));});simpan();render();alert("Data lama dihapus.");}});
+$("btnSprinter").addEventListener("click",function(){
+if(window.AndroidBridge&&AndroidBridge.openSprinter)alert(AndroidBridge.openSprinter());
+else alert("Di versi web, tombol ini tidak bisa membuka aplikasi Sprinter. Di APK KurirPintar, tombol ini melompat ke aplikasi Sprinter yang sudah login.");});
+$("btnSalinResi").addEventListener("click",function(){
+var p=paket.filter(function(x){return x.status==="belum"||x.status==="jalan";})[0];
+if(p&&p.resi)salin(p.resi);else alert("Tidak ada resi paket belum terkirim untuk disalin.");});
+var KUNCI_QRIS="kurirpintar_qris_v1",qrisPaketId=null;
+function gambarQris(){try{return localStorage.getItem(KUNCI_QRIS)||"";}catch(e){return "";}}
+function segarkanQris(){var g=gambarQris();var img=$("pratinjauQris");
+$("statusQris").textContent=g?"Sudah terpasang ✓":"Belum dipasang";
+if(g){img.src=g;img.style.display="block";}else{img.removeAttribute("src");img.style.display="none";}}
+function tampilQris(p){var g=gambarQris();
+if(!g){alert("QRIS belum dipasang. Buka menu Koneksi, ketuk Pasang QRIS, pilih gambar QRIS dari DANA Bisnis / Merchant BCA kamu.");tampil("koneksi");return;}
+qrisPaketId=p.id;$("qrisGambar").src=g;$("qrisNominal").textContent=rupiah(p.cod);
+$("qrisNama").textContent=p.nama+" • Resi "+(p.resi||"-");
+$("layarQris").classList.add("aktif");window.scrollTo(0,0);}
+$("btnPasangQris").addEventListener("click",function(){$("fileQris").click();});
+$("btnHapusQris").addEventListener("click",function(){if(confirm("Hapus gambar QRIS dari aplikasi ini?")){try{localStorage.removeItem(KUNCI_QRIS);}catch(e){}segarkanQris();}});
+$("fileQris").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;
+var url=URL.createObjectURL(f),im=new Image();
+im.onload=function(){var maks=900,skala=Math.min(1,maks/Math.max(im.width,im.height));
+var c=document.createElement("canvas");c.width=Math.round(im.width*skala);c.height=Math.round(im.height*skala);
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+try{localStorage.setItem(KUNCI_QRIS,c.toDataURL("image/png"));segarkanQris();alert("QRIS terpasang. Tombol QRIS sekarang muncul di tiap paket COD.");}
+catch(e){alert("Gambar terlalu besar untuk disimpan. Coba screenshot QRIS yang lebih kecil.");}};
+im.onerror=function(){URL.revokeObjectURL(url);alert("File itu tidak bisa dibaca sebagai gambar.");};
+im.src=url;});
+$("btnQrisTutup").addEventListener("click",function(){$("layarQris").classList.remove("aktif");});
+$("btnQrisLunas").addEventListener("click",function(){var p=cariPaket(qrisPaketId);
+$("layarQris").classList.remove("aktif");
+if(p){p.status="terkirim";p.terkirimPada=kini();simpan();render();if(detailId===p.id)renderDetail();}});
+muat();render();segarkanQris();
+</script></body></html>
