@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KurirPintar — Pendamping Kurir COD &amp; QRIS</title>
-<meta name="description" content="KurirPintar — pendamping kurir untuk daftar paket COD, nama & nomor customer, resi, QRIS dinamis nominal otomatis, dan laporan setoran. Offline, data tersimpan lokal, tanpa menyimpan password.">
+<meta name="description" content="KurirPintar — pendamping kurir untuk daftar paket COD, nama & nomor customer, resi, QRIS dinamis nominal otomatis, dashboard paket, absensi, kalkulator penghasilan, dan laporan setoran. Offline, data tersimpan lokal, tanpa menyimpan password.">
 <meta name="theme-color" content="#15803d">
 <meta name="application-name" content="KurirPintar">
 <meta name="apple-mobile-web-app-title" content="KurirPintar">
@@ -13,12 +13,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KurirPintar">
 <meta property="og:title" content="KurirPintar — Pendamping Kurir COD &amp; QRIS">
-<meta property="og:description" content="KurirPintar — pendamping kurir untuk daftar paket COD, nama & nomor customer, resi, QRIS dinamis nominal otomatis, dan laporan setoran. Offline, data tersimpan lokal, tanpa menyimpan password.">
+<meta property="og:description" content="KurirPintar — pendamping kurir untuk daftar paket COD, nama & nomor customer, resi, QRIS dinamis nominal otomatis, dashboard paket, absensi, kalkulator penghasilan, dan laporan setoran. Offline, data tersimpan lokal, tanpa menyimpan password.">
 <meta property="og:url" content="https://kurirpintar.vercel.app/">
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="KurirPintar — Pendamping Kurir COD &amp; QRIS">
-<meta name="twitter:description" content="KurirPintar — pendamping kurir untuk daftar paket COD, nama & nomor customer, resi, QRIS dinamis nominal otomatis, dan laporan setoran. Offline, data tersimpan lokal, tanpa menyimpan password.">
+<meta name="twitter:description" content="KurirPintar — pendamping kurir untuk daftar paket COD, nama & nomor customer, resi, QRIS dinamis nominal otomatis, dashboard paket, absensi, kalkulator penghasilan, dan laporan setoran. Offline, data tersimpan lokal, tanpa menyimpan password.">
 <style>
 :root{--hijau:#16a34a;--hijau2:#65a30d;--latar:#f1f5f2;--teks:#0f172a;--abu:#64748b;--garis:#e2e8f0}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--latar);color:var(--teks);padding-bottom:84px}
@@ -42,7 +42,15 @@ label{font-size:14px;font-weight:700;color:#475569}
 .nama{font-size:19px;font-weight:800}.cod{color:var(--hijau);font-weight:800;font-size:17px;margin-top:2px}
 .resi{color:var(--abu);font-size:14px;margin-top:2px;word-break:break-all}
 .status{border-radius:99px;padding:5px 12px;font-size:12px;font-weight:900;color:#fff;background:#f59e0b;white-space:nowrap}
-.status.jalan{background:#2563eb}.status.terkirim{background:var(--hijau)}.status.gagal{background:#dc2626}
+.status.jalan{background:#2563eb}.status.terkirim{background:var(--hijau)}.status.gagal{background:#dc2626}.status.gudang{background:#7c3aed}
+.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.dashgrid .kotak{text-align:left}.dashgrid .kotak b{font-size:34px}
+.kalender{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}.kalender .hari{border:1.5px solid var(--garis);background:#fff;border-radius:12px;padding:10px 0;font-weight:800;font-size:15px;color:var(--teks)}
+.kalender .hari small{display:block;font-size:10px;font-weight:800}.kalender .kosongsel{border:0;background:none}
+.kalender .masuk{background:#dcfce7;border-color:#16a34a;color:#166534}.kalender .libur{background:#e2e8f0;border-color:#94a3b8;color:#475569}
+.kalender .izin{background:#fef9c3;border-color:#eab308;color:#854d0e}.kalender .sakit{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.kalender .hariini{outline:3px solid #15803d;outline-offset:1px}
+table.banding{width:100%;border-collapse:collapse;font-size:15px}table.banding th,table.banding td{padding:9px 6px;border-bottom:1px solid var(--garis);text-align:right}table.banding th:first-child,table.banding td:first-child{text-align:left}
+.nav4{grid-template-columns:1fr 1fr 1fr 1fr!important}
 .aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 button{font-family:inherit;cursor:pointer}
 .kecil{border:0;border-radius:11px;padding:10px 13px;background:#f1f5f9;color:#334155;font-weight:800;font-size:14px}
@@ -72,7 +80,30 @@ nav button.aktif{background:#dcfce7;color:#166534}
 </style></head><body>
 <header><h1><span class="logo"><svg viewBox='0 0 108 108' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Logo KurirPintar'><path fill='#FFFFFF' d='M54,14 L84,26 L84,52 C84,72 71,86 54,94 C37,86 24,72 24,52 L24,26 Z'/><path fill='#16A34A' d='M54,30 L72,40 L54,50 L36,40 Z'/><path fill='#BBF7D0' d='M36,40 L54,50 L54,68 L36,58 Z'/><path fill='#DCFCE7' d='M72,40 L54,50 L54,68 L72,58 Z'/><path fill='#16A34A' d='M44,74 L51,81 L66,64 L61,59 L51,71 L49,69 Z'/></svg></span> KurirPintar</h1><p class="tagline">Cerdas • aman • setoran jelas</p><p id="subjudul"></p></header>
 <main>
-<section class="view aktif" id="view-beranda">
+<section class="view aktif" id="view-dashboard"><h2>Dashboard Kurir</h2>
+<p class="kecilteks">Angka dihitung dari data paket yang tercatat di KurirPintar. Tanpa API resmi J&amp;T, angka Sprinter dimasukkan lewat Snapshot di bawah untuk dibandingkan.</p>
+<div class="filter"><button class="chip aktif" data-periode="hari" type="button">Hari Ini</button><button class="chip" data-periode="bulan" type="button">Bulan Ini</button></div>
+<div class="dashgrid" id="dashKartu"></div>
+<div class="baris"><small>SNAPSHOT SPRINTER HARI INI</small><b>Angka menurut aplikasi J&amp;T</b>
+<p class="kecilteks">Lihat angka di Sprinter, isi 4 kotak ini, simpan. Dashboard membandingkannya dengan hitungan KurirPintar.</p>
+<div class="duo"><div><label>Dibawa</label><input id="snapDibawa" type="number" inputmode="numeric" min="0"></div><div><label>Di gudang</label><input id="snapGudang" type="number" inputmode="numeric" min="0"></div></div>
+<div class="duo"><div><label>Retur / gagal</label><input id="snapRetur" type="number" inputmode="numeric" min="0"></div><div><label>Diterima customer</label><input id="snapDiterima" type="number" inputmode="numeric" min="0"></div></div>
+<button class="besar" id="btnSimpanSnapshot" type="button">SIMPAN SNAPSHOT HARI INI</button>
+<div id="bandingSnapshot"></div></div>
+<div class="baris"><small>ABSENSI</small><b id="judulAbsensi">Bulan ini</b>
+<button class="besar" id="btnAbsenHariIni" type="button">✓ ABSEN MASUK HARI INI</button>
+<p class="kecilteks">Ketuk tanggal untuk berganti: Masuk → Libur → Izin → Sakit → kosong.</p>
+<div class="kalender" id="kalenderAbsensi"></div>
+<div id="ringkasAbsensi"></div></div>
+<div class="baris"><small>KALKULATOR KURIR (ESTIMASI)</small><b>Estimasi penghasilan &amp; target</b>
+<label>Tarif per paket terkirim (Rp)</label><input id="setTarif" type="number" inputmode="numeric" min="0" placeholder="cth: 2000">
+<div class="duo"><div><label>Target paket / hari</label><input id="setTargetHari" type="number" inputmode="numeric" min="0" placeholder="cth: 80"></div>
+<div><label>Target paket / bulan</label><input id="setTargetBulan" type="number" inputmode="numeric" min="0" placeholder="cth: 1800"></div></div>
+<div id="hasilKalkulator"></div>
+<p class="kecilteks">Estimasi dari paket berstatus Terkirim di KurirPintar × tarif yang kamu isi. Bukan slip gaji resmi.</p></div>
+</section>
+
+<section class="view" id="view-beranda">
 <div class="ringkas" id="ringkasan"></div>
 <input id="cari" type="search" placeholder="🔍 Cari nama / resi / no HP…" autocomplete="off">
 <div class="filter" id="filter"></div><div id="daftar"></div>
@@ -91,7 +122,7 @@ nav button.aktif{background:#dcfce7;color:#166534}
 <label>Harga COD (Rp)</label><input id="fCod" type="number" inputmode="numeric" min="0" step="1" placeholder="cth: 150000">
 <label>Kode barang / resi</label><input id="fResi" placeholder="cth: JT1234567890" autocomplete="off">
 <label>Alamat &amp; catatan</label><textarea id="fAlamat" rows="3" placeholder="Jalan, patokan, titip satpam, dll"></textarea>
-<label>Status</label><select id="fStatus"><option value="belum">Belum diantar</option><option value="jalan">Dalam perjalanan</option><option value="terkirim">Terkirim</option><option value="gagal">Gagal / retur</option></select>
+<label>Status</label><select id="fStatus"><option value="belum">Belum diantar</option><option value="jalan">Dalam perjalanan</option><option value="terkirim">Terkirim</option><option value="gagal">Gagal / retur</option><option value="gudang">Tersimpan di gudang</option></select>
 <div class="duo"><button class="besar abu" type="button" id="btnBatalForm">Batal</button><button class="besar" type="submit">SIMPAN</button></div>
 <p class="kecilteks" style="text-align:center">Data tersimpan lokal di HP • bisa offline • tanpa akun</p></form></section>
 
@@ -109,10 +140,10 @@ nav button.aktif{background:#dcfce7;color:#166534}
 <button class="besar biru" id="btnEkspor">EKSPOR LAPORAN CSV</button>
 <button class="besar putih" id="btnHapusLama">HAPUS DATA TERKIRIM LAMA</button>
 <p class="kecilteks">Hapus data lama = paket Terkirim yang waktu terkirimnya bukan hari ini. Selalu diminta konfirmasi.</p></section>
-<footer style="text-align:center;color:var(--abu);font-size:13px;padding:18px 8px 4px"><b style="color:var(--hijau)">KurirPintar</b> v1.2 — pendamping kurir COD &amp; QRIS<br>Data tersimpan lokal di perangkat ini • offline • tanpa akun</footer>
+<footer style="text-align:center;color:var(--abu);font-size:13px;padding:18px 8px 4px"><b style="color:var(--hijau)">KurirPintar</b> v1.3 — pendamping kurir COD &amp; QRIS<br>Data tersimpan lokal di perangkat ini • offline • tanpa akun</footer>
 </main>
 <div id="layarQris"><h2>Scan QRIS untuk bayar COD</h2><div id="qrisNama" class="kecilteks"></div><div class="nominal" id="qrisNominal">Rp0</div><p class="kecilteks" id="qrisKeterangan">Customer scan kode ini, lalu masukkan nominal persis seperti di atas.</p><img id="qrisGambar" alt="Kode QRIS saya"><button class="besar" id="btnQrisLunas">✓ SUDAH DIBAYAR — TANDAI TERKIRIM</button><button class="besar abu" id="btnQrisTutup">Tutup</button></div>
-<nav><button data-nav="beranda" class="aktif">🏠 Beranda</button><button data-nav="form">＋ Paket</button><button data-nav="koneksi">🔗 Koneksi</button></nav>
+<nav class="nav4"><button data-nav="dashboard" class="aktif">📊 Dashboard</button><button data-nav="beranda">🏠 Beranda</button><button data-nav="form">＋ Paket</button><button data-nav="koneksi">🔗 Koneksi</button></nav>
 <script>
 /* jsQR 1.4.0 (MIT) + qrcode-generator 1.4.4 (MIT), dibundel offline */
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -12542,16 +12573,70 @@ var x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,ukuran,ukuran);x.f
 for(var r=0;r<n;r++)for(var col=0;col<n;col++)if(qr.isDark(r,col))x.fillRect((col+tepi)*skala,(r+tepi)*skala,skala,skala);
 return c.toDataURL("image/png");}catch(e){return "";}}
 
+
+// === DASHBOARD-MURNI-MULAI ===
+// Fungsi hitung murni (tanpa DOM) — diuji tests/dashboard.test.js
+function kunciTanggal(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function awalHari(ts){var d=new Date(ts);d.setHours(0,0,0,0);return d.getTime();}
+function awalBulan(ts){var d=new Date(ts);d.setDate(1);d.setHours(0,0,0,0);return d.getTime();}
+function hitungPeriode(daftar,awal,akhir){
+var r={dibawa:0,gudang:0,retur:0,diterima:0,codTerkumpul:0,codBelum:0,berhasilPersen:0};
+(daftar||[]).forEach(function(p){
+var dibuat=p.dibuat||0,terkirim=p.terkirimPada||0;
+var relevan=(dibuat>=awal&&dibuat<akhir)||(terkirim>=awal&&terkirim<akhir);
+if(!relevan)return;
+var cod=Number(p.cod)||0;
+if(p.status==="belum"||p.status==="jalan"){r.dibawa++;r.codBelum+=cod;}
+else if(p.status==="gudang"){r.gudang++;r.codBelum+=cod;}
+else if(p.status==="gagal"){r.retur++;}
+else if(p.status==="terkirim"){r.diterima++;r.codTerkumpul+=cod;}
+});
+var selesai=r.diterima+r.retur;
+r.berhasilPersen=selesai?Math.round(r.diterima/selesai*100):0;
+return r;}
+function hitungDashboard(daftar,sekarang){
+var h0=awalHari(sekarang),b0=awalBulan(sekarang);
+var d=new Date(sekarang);var h1=h0+86400000;
+var b1=new Date(d.getFullYear(),d.getMonth()+1,1).getTime();
+return{hari:hitungPeriode(daftar,h0,h1),bulan:hitungPeriode(daftar,b0,b1)};}
+function ringkasAbsensi(absensi,tahun,bulan){
+var r={masuk:0,libur:0,izin:0,sakit:0};
+Object.keys(absensi||{}).forEach(function(k){
+var b=k.split("-");if(Number(b[0])!==tahun||Number(b[1])!==bulan+1)return;
+if(r.hasOwnProperty(absensi[k]))r[absensi[k]]++;});
+return r;}
+function hitungKalkulator(daftar,absensi,pengaturan,sekarang){
+pengaturan=pengaturan||{};
+var tarif=Math.max(0,Number(pengaturan.tarif)||0);
+var targetHari=Math.max(0,Number(pengaturan.targetHari)||0);
+var targetBulan=Math.max(0,Number(pengaturan.targetBulan)||0);
+var dash=hitungDashboard(daftar,sekarang);
+var d=new Date(sekarang);
+var abs=ringkasAbsensi(absensi,d.getFullYear(),d.getMonth());
+return{tarif:tarif,targetHari:targetHari,targetBulan:targetBulan,
+diterimaHari:dash.hari.diterima,diterimaBulan:dash.bulan.diterima,
+estimasiHari:dash.hari.diterima*tarif,estimasiBulan:dash.bulan.diterima*tarif,
+sisaTargetHari:Math.max(0,targetHari-dash.hari.diterima),
+sisaTargetBulan:Math.max(0,targetBulan-dash.bulan.diterima),
+hariMasukBulan:abs.masuk,hariLiburBulan:abs.libur,
+rataRataPerHariMasuk:abs.masuk?Math.round(dash.bulan.diterima/abs.masuk*10)/10:0};}
+function bandingSnapshot(snapshot,hitungan){
+snapshot=snapshot||{};hitungan=hitungan||{};
+var out={};["dibawa","gudang","retur","diterima"].forEach(function(k){
+var sprinter=Math.max(0,Number(snapshot[k])||0),lokal=Number(hitungan[k])||0;
+out[k]={sprinter:sprinter,lokal:lokal,selisih:sprinter-lokal};});
+return out;}
+// === DASHBOARD-MURNI-SELESAI ===
 var KUNCI="kurirpintar_paket_v1";
-var STATUS={belum:"BELUM",jalan:"DIJALAN",terkirim:"TERKIRIM",gagal:"GAGAL"};
-var STATUS_PANJANG={belum:"Belum diantar",jalan:"Dalam perjalanan",terkirim:"Terkirim",gagal:"Gagal / retur"};
+var STATUS={belum:"BELUM",jalan:"DIJALAN",terkirim:"TERKIRIM",gagal:"GAGAL",gudang:"GUDANG"};
+var STATUS_PANJANG={belum:"Belum diantar",jalan:"Dalam perjalanan",terkirim:"Terkirim",gagal:"Gagal / retur",gudang:"Tersimpan di gudang"};
 var paket=[],filterAktif="semua",detailId=null;
 function $(id){return document.getElementById(id);}
 function kini(){return Date.now();}
 function contohAwal(){var t=kini();return[
 {id:"c1",nama:"[CONTOH] Budi Santoso",hp:"081234567890",cod:150000,resi:"JT1234567890",alamat:"Jl. Merdeka No. 10, pagar hitam",status:"belum",dibuat:t,terkirimPada:null},
 {id:"c2",nama:"[CONTOH] Siti Rahma",hp:"081298765432",cod:75500,resi:"JT0987654321",alamat:"Jl. Kenanga No. 3",status:"terkirim",dibuat:t,terkirimPada:t}];}
-function muat(){try{var m=localStorage.getItem(KUNCI);if(m===null){paket=contohAwal();simpan();}else paket=JSON.parse(m)||[];}catch(e){paket=[];}}
+function muat(){try{var m=localStorage.getItem(KUNCI);if(m===null){paket=contohAwal();simpan();}else paket=JSON.parse(m)||[];paket.forEach(function(p){if(!STATUS[p.status])p.status="belum";});}catch(e){paket=[];}}
 function simpan(){try{localStorage.setItem(KUNCI,JSON.stringify(paket));}catch(e){}}
 function rupiah(n){return "Rp"+String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,".");}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -12563,20 +12648,20 @@ else prompt("Salin manual:",teks);}
 function hariIni(ts){if(!ts)return false;var a=new Date(ts),b=new Date();return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
 function waktuTeks(ts){var d=new Date(ts);return ("0"+d.getHours()).slice(-2)+"."+("0"+d.getMinutes()).slice(-2);}
 function cariPaket(id){for(var i=0;i<paket.length;i++)if(paket[i].id===id)return paket[i];return null;}
-function tampil(view){["beranda","form","detail","koneksi"].forEach(function(v){$("view-"+v).classList.toggle("aktif",v===view);});
+function tampil(view){["dashboard","beranda","form","detail","koneksi"].forEach(function(v){$("view-"+v).classList.toggle("aktif",v===view);});
 document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("aktif",b.getAttribute("data-nav")===view);});window.scrollTo(0,0);}
 function kotak(n,l){return '<div class="kotak"><b>'+n+'</b><span>'+l+'</span></div>';}
-function render(){
+function render(){renderDashboard();
 var terkirim=paket.filter(function(p){return p.status==="terkirim";});
 var sisa=paket.filter(function(p){return p.status==="belum"||p.status==="jalan";}).length;
 $("ringkasan").innerHTML=kotak(paket.length,"Paket")+kotak(terkirim.length,"Terkirim")+kotak(sisa,"Sisa");
 $("subjudul").textContent=paket.length+" paket • "+sisa+" sisa hari ini";
 var codMasuk=terkirim.filter(function(p){return hariIni(p.terkirimPada);}).reduce(function(s,p){return s+(Number(p.cod)||0);},0);
-var codBelum=paket.filter(function(p){return p.status!=="terkirim";}).reduce(function(s,p){return s+(Number(p.cod)||0);},0);
+var codBelum=paket.filter(function(p){return p.status==="belum"||p.status==="jalan"||p.status==="gudang";}).reduce(function(s,p){return s+(Number(p.cod)||0);},0);
 $("totalCod").textContent=rupiah(codMasuk);$("totalCodBelum").textContent="COD belum masuk: "+rupiah(codBelum);
-var chips=[["semua","Semua"],["belum","Belum"],["jalan","Di Jalan"],["terkirim","Terkirim"],["gagal","Gagal"]];
+var chips=[["semua","Semua"],["belum","Belum"],["jalan","Di Jalan"],["terkirim","Terkirim"],["gagal","Gagal"],["gudang","Gudang"]];
 $("filter").innerHTML=chips.map(function(c){return '<button class="chip'+(filterAktif===c[0]?" aktif":"")+'" data-filter="'+c[0]+'">'+c[1]+"</button>";}).join("");
-var q=($("cari").value||"").toLowerCase();var urut={belum:0,jalan:1,gagal:2,terkirim:3};
+var q=($("cari").value||"").toLowerCase();var urut={belum:0,jalan:1,gudang:2,gagal:3,terkirim:4};
 var daftar=paket.filter(function(p){if(filterAktif!=="semua"&&p.status!==filterAktif)return false;
 if(!q)return true;return (p.nama+" "+p.resi+" "+p.hp).toLowerCase().indexOf(q)>=0;})
 .sort(function(a,b){return (urut[a.status]-urut[b.status])||(b.dibuat-a.dibuat);});
@@ -12586,8 +12671,8 @@ var st=STATUS[p.status]+(p.status==="terkirim"&&p.terkirimPada?" "+waktuTeks(p.t
 var h='<div class="kartu"><div class="atas"><div><div class="nama">'+esc(p.nama)+'</div><div class="cod">COD '+rupiah(p.cod)+'</div><div class="resi">Resi '+esc(p.resi||"-")+'</div></div><span class="status '+p.status+'">'+st+'</span></div><div class="aksi">';
 if(p.hp)h+='<button class="kecil hijau" data-aksi="wa" data-id="'+p.id+'">WA</button><button class="kecil biru" data-aksi="telp" data-id="'+p.id+'">Telp</button>';
 h+='<button class="kecil" data-aksi="maps" data-id="'+p.id+'">Maps</button>';
-if(p.status!=="terkirim"&&(Number(p.cod)||0)>0)h+='<button class="kecil hijau" data-aksi="qris" data-id="'+p.id+'">▣ QRIS</button>';
-if(p.status!=="terkirim")h+='<button class="kecil hijau" data-aksi="selesai" data-id="'+p.id+'">✓ Selesai</button>';
+if((p.status==="belum"||p.status==="jalan")&&(Number(p.cod)||0)>0)h+='<button class="kecil hijau" data-aksi="qris" data-id="'+p.id+'">▣ QRIS</button>';
+if(p.status==="belum"||p.status==="jalan")h+='<button class="kecil hijau" data-aksi="selesai" data-id="'+p.id+'">✓ Selesai</button>';
 h+='<button class="kecil" data-aksi="detail" data-id="'+p.id+'">Detail</button></div></div>';return h;}).join("");}
 function renderDetail(){var p=cariPaket(detailId);if(!p){tampil("beranda");return;}
 var h='<h2>'+esc(p.nama)+'</h2><p class="kecilteks">'+STATUS_PANJANG[p.status]+' • COD '+rupiah(p.cod)+(p.terkirimPada?" • terkirim "+waktuTeks(p.terkirimPada):"")+'</p>';
@@ -12596,10 +12681,12 @@ h+='<div class="baris"><small>Kode / resi</small><b>'+esc(p.resi||"-")+'</b></di
 h+='<div class="baris"><small>Alamat &amp; catatan</small><b>'+esc(p.alamat||"-")+'</b></div>';
 h+='<div class="duo"><button class="besar" data-aksi="wa" data-id="'+p.id+'">WhatsApp</button><button class="besar biru" data-aksi="telp" data-id="'+p.id+'">Telepon</button></div>';
 h+='<div class="duo"><button class="besar gelap" data-aksi="maps" data-id="'+p.id+'">Buka Maps</button><button class="besar abu" data-aksi="salin" data-id="'+p.id+'">Salin Resi</button></div>';
-if(p.status!=="terkirim"&&(Number(p.cod)||0)>0)h+='<button class="besar" data-aksi="qris" data-id="'+p.id+'">▣ TAMPILKAN QRIS — '+rupiah(p.cod)+'</button>';
-if(p.status!=="terkirim")h+='<button class="besar" data-aksi="selesai" data-id="'+p.id+'">✓ TANDAI TERKIRIM</button>';
+if((p.status==="belum"||p.status==="jalan")&&(Number(p.cod)||0)>0)h+='<button class="besar" data-aksi="qris" data-id="'+p.id+'">▣ TAMPILKAN QRIS — '+rupiah(p.cod)+'</button>';
+if(p.status==="belum"||p.status==="jalan")h+='<button class="besar" data-aksi="selesai" data-id="'+p.id+'">✓ TANDAI TERKIRIM</button>';
 else h+='<button class="besar abu" data-aksi="batalSelesai" data-id="'+p.id+'">↩ Batal Terkirim</button>';
 if(p.status==="belum")h+='<button class="besar biru" data-aksi="jalan" data-id="'+p.id+'">🛵 Berangkat (Dalam Perjalanan)</button>';
+if(p.status==="belum"||p.status==="jalan")h+='<button class="besar abu" data-aksi="gudang" data-id="'+p.id+'">🏬 Simpan di Gudang</button>';
+if(p.status==="gudang")h+='<button class="besar biru" data-aksi="ambilGudang" data-id="'+p.id+'">📦 Ambil dari Gudang</button>';
 if(p.status!=="gagal")h+='<button class="besar putih" data-aksi="gagal" data-id="'+p.id+'">Gagal / Retur</button>';
 h+='<div class="duo"><button class="besar abu" data-aksi="edit" data-id="'+p.id+'">✏️ Edit</button><button class="besar putih" data-aksi="hapus" data-id="'+p.id+'">🗑️ Hapus</button></div>';
 h+='<button class="besar abu" id="btnKembali">← Kembali ke Beranda</button>';
@@ -12614,6 +12701,8 @@ else if(aksi==="qris")tampilQris(p);
 else if(aksi==="selesai"){p.status="terkirim";p.terkirimPada=kini();simpan();render();renderDetail();}
 else if(aksi==="batalSelesai"){p.status="belum";p.terkirimPada=null;simpan();render();renderDetail();}
 else if(aksi==="jalan"){p.status="jalan";simpan();render();renderDetail();}
+else if(aksi==="gudang"){p.status="gudang";simpan();render();renderDetail();}
+else if(aksi==="ambilGudang"){p.status="belum";simpan();render();renderDetail();}
 else if(aksi==="gagal"){if(confirm("Tandai paket "+p.nama+" gagal / retur?")){p.status="gagal";simpan();render();renderDetail();}}
 else if(aksi==="hapus"){if(confirm("Hapus paket "+p.nama+"?")){paket=paket.filter(function(x){return x.id!==id;});simpan();render();tampil("beranda");}}
 else if(aksi==="edit")bukaForm(p);
@@ -12641,7 +12730,7 @@ function imporCsv(teks){var rows=parseCsv(teks),n=0;
 rows.forEach(function(r,idx){if(idx===0&&/nama/i.test(r[0]||""))return;
 if(!r[0]||!r[0].trim())return;
 var st=String(r[5]||"").toLowerCase(),status="belum";
-if(st.indexOf("terkirim")>=0)status="terkirim";else if(st.indexOf("jalan")>=0||st.indexOf("perjalanan")>=0)status="jalan";else if(st.indexOf("gagal")>=0||st.indexOf("retur")>=0)status="gagal";
+if(st.indexOf("terkirim")>=0)status="terkirim";else if(st.indexOf("jalan")>=0||st.indexOf("perjalanan")>=0)status="jalan";else if(st.indexOf("gagal")>=0||st.indexOf("retur")>=0)status="gagal";else if(st.indexOf("gudang")>=0)status="gudang";
 paket.unshift({id:"p"+kini()+Math.floor(Math.random()*1e6),nama:r[0].trim(),hp:(r[1]||"").trim(),cod:Number(String(r[2]||"").replace(/\D/g,""))||0,resi:(r[3]||"").trim(),alamat:(r[4]||"").trim(),status:status,dibuat:kini(),terkirimPada:status==="terkirim"?kini():null});n++;});
 simpan();render();alert(n+" paket berhasil diimpor.");tampil("beranda");}
 document.addEventListener("click",function(e){
@@ -12677,6 +12766,78 @@ else alert("Di versi web, tombol ini tidak bisa membuka aplikasi Sprinter. Di AP
 $("btnSalinResi").addEventListener("click",function(){
 var p=paket.filter(function(x){return x.status==="belum"||x.status==="jalan";})[0];
 if(p&&p.resi)salin(p.resi);else alert("Tidak ada resi paket belum terkirim untuk disalin.");});
+
+var KUNCI_ABSENSI="kurirpintar_absensi_v1",KUNCI_PENGATURAN="kurirpintar_pengaturan_v1",KUNCI_SNAPSHOT="kurirpintar_snapshot_v1";
+var periodeAktif="hari";
+function bacaJson(kunci,bawaan){try{var v=localStorage.getItem(kunci);return v?JSON.parse(v):bawaan;}catch(e){return bawaan;}}
+function tulisJson(kunci,nilai){try{localStorage.setItem(kunci,JSON.stringify(nilai));}catch(e){}}
+function kartuDash(nilai,label){return '<div class="kotak"><b>'+nilai+'</b><span>'+label+'</span></div>';}
+function renderDashboard(){
+if(!$("dashKartu"))return;
+var dash=hitungDashboard(paket,kini()),h=dash[periodeAktif];
+$("dashKartu").innerHTML=
+kartuDash(h.dibawa,"📦 Dibawa")+kartuDash(h.gudang,"🏬 Di Gudang")+
+kartuDash(h.retur,"↩️ Retur / Gagal")+kartuDash(h.diterima,"✅ Diterima Customer")+
+kartuDash(rupiah(h.codTerkumpul),"💰 COD Terkumpul")+kartuDash(rupiah(h.codBelum),"🧾 COD Belum Tertagih")+
+kartuDash(h.berhasilPersen+"%","🎯 Keberhasilan Antar")+kartuDash(h.dibawa+h.gudang+h.retur+h.diterima,"Σ Total Tercatat");
+document.querySelectorAll("[data-periode]").forEach(function(b){b.classList.toggle("aktif",b.getAttribute("data-periode")===periodeAktif);});
+renderSnapshot(dash.hari);renderAbsensi();renderKalkulator();}
+function renderSnapshot(hitunganHari){
+var semua=bacaJson(KUNCI_SNAPSHOT,{}),kunci=kunciTanggal(new Date()),snap=semua[kunci];
+if(snap){$("snapDibawa").value=snap.dibawa;$("snapGudang").value=snap.gudang;$("snapRetur").value=snap.retur;$("snapDiterima").value=snap.diterima;}
+if(!snap){$("bandingSnapshot").innerHTML='<p class="kecilteks">Belum ada snapshot Sprinter hari ini.</p>';return;}
+var b=bandingSnapshot(snap,hitunganHari);
+var label={dibawa:"Dibawa",gudang:"Di gudang",retur:"Retur / gagal",diterima:"Diterima customer"};
+var html='<table class="banding"><tr><th></th><th>Sprinter</th><th>KurirPintar</th><th>Selisih</th></tr>';
+["dibawa","gudang","retur","diterima"].forEach(function(k){
+html+="<tr><td>"+label[k]+"</td><td>"+b[k].sprinter+"</td><td>"+b[k].lokal+"</td><td>"+(b[k].selisih>0?"+":"")+b[k].selisih+"</td></tr>";});
+$("bandingSnapshot").innerHTML=html+"</table>";}
+function renderAbsensi(){
+var sekarang=new Date(),tahun=sekarang.getFullYear(),bulan=sekarang.getMonth();
+var namaBulan=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+$("judulAbsensi").textContent=namaBulan[bulan]+" "+tahun;
+var absensi=bacaJson(KUNCI_ABSENSI,{});
+var pertama=new Date(tahun,bulan,1),jumlahHari=new Date(tahun,bulan+1,0).getDate();
+var geser=(pertama.getDay()+6)%7,html="";
+["Sen","Sel","Rab","Kam","Jum","Sab","Min"].forEach(function(h){html+='<div style="text-align:center;font-size:12px;font-weight:800;color:var(--abu)">'+h+"</div>";});
+for(var i=0;i<geser;i++)html+='<div class="kosongsel"></div>';
+var labelSingkat={masuk:"Masuk",libur:"Libur",izin:"Izin",sakit:"Sakit"};
+for(var tgl=1;tgl<=jumlahHari;tgl++){
+var kunci=kunciTanggal(new Date(tahun,bulan,tgl)),st=absensi[kunci]||"";
+html+='<button type="button" class="hari '+st+(tgl===sekarang.getDate()?" hariini":"")+'" data-absen="'+kunci+'">'+tgl+(st?"<small>"+labelSingkat[st]+"</small>":"")+"</button>";}
+$("kalenderAbsensi").innerHTML=html;
+var r=ringkasAbsensi(absensi,tahun,bulan);
+$("ringkasAbsensi").innerHTML='<p style="font-size:16px">✅ Masuk <b>'+r.masuk+" hari</b> • 🏖️ Libur <b>"+r.libur+" hari</b> • 📝 Izin <b>"+r.izin+"</b> • 🤒 Sakit <b>"+r.sakit+"</b></p>";}
+function renderKalkulator(){
+var atur=bacaJson(KUNCI_PENGATURAN,{});
+if(document.activeElement!==$("setTarif"))$("setTarif").value=atur.tarif||"";
+if(document.activeElement!==$("setTargetHari"))$("setTargetHari").value=atur.targetHari||"";
+if(document.activeElement!==$("setTargetBulan"))$("setTargetBulan").value=atur.targetBulan||"";
+var k=hitungKalkulator(paket,bacaJson(KUNCI_ABSENSI,{}),atur,kini());
+$("hasilKalkulator").innerHTML=
+'<div class="duo"><div class="kotak"><b>'+rupiah(k.estimasiHari)+'</b><span>Estimasi hari ini ('+k.diterimaHari+' paket)</span></div>'+
+'<div class="kotak"><b>'+rupiah(k.estimasiBulan)+'</b><span>Estimasi bulan ini ('+k.diterimaBulan+' paket)</span></div></div>'+
+'<p style="font-size:16px;line-height:1.6">🎯 Sisa target hari ini: <b>'+k.sisaTargetHari+" paket</b><br>"+
+"🎯 Sisa target bulan ini: <b>"+k.sisaTargetBulan+" paket</b><br>"+
+"📈 Rata-rata: <b>"+String(k.rataRataPerHariMasuk).replace(".",",")+" paket / hari masuk</b> ("+k.hariMasukBulan+" hari masuk, "+k.hariLiburBulan+" hari libur)</p>";}
+document.addEventListener("click",function(e){
+var per=e.target.closest("[data-periode]");if(per){periodeAktif=per.getAttribute("data-periode");renderDashboard();return;}
+var abs=e.target.closest("[data-absen]");if(abs){
+var absensi=bacaJson(KUNCI_ABSENSI,{}),kunci=abs.getAttribute("data-absen");
+var urutan=["masuk","libur","izin","sakit",""],berikut=urutan[(urutan.indexOf(absensi[kunci]||"")+1)%urutan.length];
+if(berikut)absensi[kunci]=berikut;else delete absensi[kunci];
+tulisJson(KUNCI_ABSENSI,absensi);renderDashboard();}});
+$("btnAbsenHariIni").addEventListener("click",function(){
+var absensi=bacaJson(KUNCI_ABSENSI,{});absensi[kunciTanggal(new Date())]="masuk";
+tulisJson(KUNCI_ABSENSI,absensi);renderDashboard();alert("Absen masuk hari ini tercatat ✓");});
+$("btnSimpanSnapshot").addEventListener("click",function(){
+var semua=bacaJson(KUNCI_SNAPSHOT,{});
+semua[kunciTanggal(new Date())]={dibawa:Math.max(0,Number($("snapDibawa").value)||0),gudang:Math.max(0,Number($("snapGudang").value)||0),retur:Math.max(0,Number($("snapRetur").value)||0),diterima:Math.max(0,Number($("snapDiterima").value)||0)};
+tulisJson(KUNCI_SNAPSHOT,semua);renderDashboard();alert("Snapshot Sprinter hari ini tersimpan ✓");});
+["setTarif","setTargetHari","setTargetBulan"].forEach(function(id){
+$(id).addEventListener("input",function(){
+tulisJson(KUNCI_PENGATURAN,{tarif:Math.max(0,Number($("setTarif").value)||0),targetHari:Math.max(0,Number($("setTargetHari").value)||0),targetBulan:Math.max(0,Number($("setTargetBulan").value)||0)});
+renderKalkulator();});});
 var KUNCI_QRIS="kurirpintar_qris_v1",KUNCI_QRIS_PAYLOAD="kurirpintar_qris_payload_v1",qrisPaketId=null,qrisDekodeDicoba=false;
 function payloadQris(){try{return localStorage.getItem(KUNCI_QRIS_PAYLOAD)||"";}catch(e){return "";}}
 function dekodeCanvasQris(c){try{var x=c.getContext("2d"),d=x.getImageData(0,0,c.width,c.height);var h=jsQR(d.data,c.width,c.height);return h&&qrisValid(h.data)?h.data:"";}catch(e){return "";}}

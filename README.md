@@ -5,7 +5,8 @@
 KurirPintar adalah aplikasi pendamping kurir untuk mencatat paket COD —
 nama customer, nomor HP, harga COD, dan kode barang/resi — lengkap dengan
 pembayaran **QRIS dinamis** (nominal COD terisi otomatis, customer tinggal
-scan) dan laporan setoran harian.
+scan), **Dashboard Kurir** (paket dibawa / di gudang / retur / diterima
+customer, absensi, kalkulator estimasi penghasilan), dan laporan setoran.
 
 - 🌐 **Versi web:** https://kurirpintar.vercel.app
 - 📱 **APK Android:** offline, data tersimpan lokal di HP
@@ -19,9 +20,23 @@ scan) dan laporan setoran harian.
 
 ## Fitur
 
+- **Dashboard Kurir** (layar pertama saat aplikasi dibuka) — kartu angka
+  Hari Ini & Bulan Ini: paket **Dibawa**, **Di Gudang**, **Retur/Gagal**,
+  **Diterima Customer**, COD terkumpul, COD belum tertagih, dan persentase
+  keberhasilan antar, dihitung dari data lokal KurirPintar.
+- **Snapshot Sprinter** — isi 4 angka menurut aplikasi J&T (dibawa /
+  gudang / retur / diterima) sekali sehari; dashboard membandingkannya
+  dengan hitungan KurirPintar beserta selisihnya. Ini jembatan jujur
+  selama belum ada API resmi/OCR otomatis.
+- **Absensi** — kalender bulan berjalan; ketuk tanggal untuk menandai
+  Masuk / Libur / Izin / Sakit, ringkasan hari masuk & libur, tombol
+  "Absen masuk hari ini".
+- **Kalkulator kurir (estimasi)** — tarif per paket terkirim + target
+  harian/bulanan; estimasi penghasilan hari ini & bulan ini, sisa paket
+  menuju target, rata-rata paket per hari masuk.
 - **Beranda** — ringkasan paket, pencarian nama/resi/no HP, filter status
-  (Belum / Di Jalan / Terkirim / Gagal), aksi cepat WhatsApp, telepon,
-  Maps, dan selesai.
+  (Belum / Di Jalan / Terkirim / Gagal / Gudang), aksi cepat WhatsApp,
+  telepon, Maps, dan selesai.
 - **Tambah/Edit Paket** — nama customer, nomor HP, harga COD (Rp),
   kode barang/resi, alamat & catatan, status pengiriman.
 - **Detail Customer** — hubungi via WhatsApp/telepon, buka Maps, salin
@@ -57,6 +72,7 @@ scan) dan laporan setoran harian.
 | `res/` | Ikon perisai hijau KurirPintar (paket + centang) dan warna brand |
 | `build.sh` | Build APK manual tanpa Gradle |
 | `tests/qris-dinamis.test.js` | Tes konversi QRIS + CRC + encode/decode QR |
+| `tests/dashboard.test.js` | Tes hitungan dashboard, absensi, kalkulator, snapshot |
 
 ## Build APK
 
@@ -96,6 +112,7 @@ Data web tersimpan di localStorage browser masing-masing; tombol
 
 ```sh
 node tests/qris-dinamis.test.js
+node tests/dashboard.test.js
 ```
 
 Memverifikasi CRC16-CCITT (vektor baku `123456789` → `29B1`), konversi
